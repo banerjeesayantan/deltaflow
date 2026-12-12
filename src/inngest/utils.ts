@@ -37,8 +37,6 @@ export const topologicalSort = (
   }
 };
 
-export class ExecutionLimitError extends Error {}
-
 /**
  * Enqueue only. Quota is consumed transactionally when the Inngest worker
  * creates the execution record, so a failed enqueue cannot spend quota.

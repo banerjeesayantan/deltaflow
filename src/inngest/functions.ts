@@ -6,13 +6,8 @@ import { ExecutionStatus, NodeType } from "@/generated/prisma";
 import { getUserPlan, tryConsumeExecution } from "@/lib/entitlements";
 import { getExecutor } from "@/features/executions/lib/executor-registry";
 
-// Execution quota is enforced centrally inside sendWorkflowExecution()
-// (see src/inngest/utils.ts) — the single shared entry point used by
-// both the manual "Run" button (via workflowsRouter.execute) and the
-// webhook routes (Google Form, Stripe), which call it directly and do
-// NOT go through the tRPC mutation. By the time this function runs,
-// quota has already been checked and consumed — no separate check
-// needed here, and adding one would double-count against the quota.
+// Quota is charged atomically with execution creation, after Inngest
+// accepts the event. This prevents failed enqueue attempts from consuming usage.
 
 export const executeWorkflow = inngest.createFunction(
   {

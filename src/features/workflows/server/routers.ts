@@ -6,18 +6,14 @@ import z from "zod";
 import { TRPCError } from "@trpc/server";
 import { PAGINATION } from "@/config/constants";
 import { NodeType } from "@/generated/prisma";
-import { inngest } from "@/inngest/client";
 import { sendWorkflowExecution } from "@/inngest/utils";
 import { assertWorkflowEntitlement } from "@/lib/entitlements";
 import { randomBytes } from "crypto";
 import { encrypt, decrypt } from "@/lib/encryption";
 
 export const workflowsRouter = createTRPCRouter({
-  // Was protectedProcedure with NO quota check at all. Quota is now
-  // enforced centrally inside sendWorkflowExecution() (see
-  // src/inngest/utils.ts) — the same shared entry point the Google
-  // Form and Stripe webhooks also call — so it's protected here
-  // without duplicating the check.
+  // Execution quota is enforced transactionally by the Inngest worker
+  // when the execution record is created, not when the event is enqueued.
   execute: protectedProcedure
     .input(z.object({ id: z.string() }))
     .mutation(async ({ input, ctx }) => {
@@ -28,19 +24,9 @@ export const workflowsRouter = createTRPCRouter({
         },
       });
 
-      try {
-        await sendWorkflowExecution({
-          workflowId: input.id,
-        });
-      } catch (error) {
-        if (error instanceof ExecutionLimitError) {
-          throw new TRPCError({
-            code: "FORBIDDEN",
-            message: error.message,
-          });
-        }
-        throw error;
-      }
+      await sendWorkflowExecution({
+        workflowId: input.id,
+      });
 
       return workflow;
     }),

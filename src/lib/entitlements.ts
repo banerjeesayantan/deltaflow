@@ -1,6 +1,6 @@
 import { polarClient } from "@/lib/polar";
 import prisma from "@/lib/db";
-import { Prisma } from "@/generated/prisma";
+import type { Prisma } from "@/generated/prisma";
 
 export type Plan = "free" | "pro" | "business";
 
@@ -54,7 +54,7 @@ function currentPeriod(): string {
 export async function tryConsumeExecution(
   userId: string,
   plan: Plan,
-  client: Prisma.TransactionClient | typeof prisma = prisma,
+  client: Prisma.TransactionClient = prisma,
 ): Promise<boolean> {
   const limit = EXECUTION_LIMITS[plan];
   const period = currentPeriod();
