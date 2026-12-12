@@ -47,15 +47,7 @@ export const AppSidebar = () => {
     <Sidebar collapsible="icon">
       <SidebarHeader className="p-2">
         <SidebarMenuItem>
-          <Link
-            href="/"
-            prefetch
-            className={
-              isMobile
-                ? "flex w-full items-center justify-start px-2"
-                : "flex justify-center"
-            }
-          >
+          <Link href="/" prefetch className="flex justify-center">
             {state === "collapsed" && !isMobile ? (
               <Image
                 src="/logos/colapsLogo.svg"
@@ -70,11 +62,7 @@ export const AppSidebar = () => {
                 alt="DeltaFlow"
                 width={1922}
                 height={449}
-                className={
-                  isMobile
-                    ? "h-auto w-full max-w-[180px] rounded-md object-contain"
-                    : "w-[85%] h-auto rounded-md"
-                }
+                className="w-[85%] h-auto rounded-md"
               />
             )}
           </Link>
