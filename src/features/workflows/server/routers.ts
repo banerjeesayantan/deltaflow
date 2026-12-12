@@ -6,18 +6,14 @@ import z from "zod";
 import { TRPCError } from "@trpc/server";
 import { PAGINATION } from "@/config/constants";
 import { NodeType } from "@/generated/prisma";
-import { inngest } from "@/inngest/client";
-import { sendWorkflowExecution, ExecutionLimitError } from "@/inngest/utils";
+import { sendWorkflowExecution } from "@/inngest/utils";
 import { assertWorkflowEntitlement } from "@/lib/entitlements";
 import { randomBytes } from "crypto";
 import { encrypt, decrypt } from "@/lib/encryption";
 
 export const workflowsRouter = createTRPCRouter({
-  // Was protectedProcedure with NO quota check at all. Quota is now
-  // enforced centrally inside sendWorkflowExecution() (see
-  // src/inngest/utils.ts) — the same shared entry point the Google
-  // Form and Stripe webhooks also call — so it's protected here
-  // without duplicating the check.
+  // Execution quota is enforced transactionally by the Inngest worker
+  // when the execution record is created, not when the event is enqueued.
   execute: protectedProcedure
     .input(z.object({ id: z.string() }))
     .mutation(async ({ input, ctx }) => {
@@ -28,19 +24,9 @@ export const workflowsRouter = createTRPCRouter({
         },
       });
 
-      try {
-        await sendWorkflowExecution({
-          workflowId: input.id,
-        });
-      } catch (error) {
-        if (error instanceof ExecutionLimitError) {
-          throw new TRPCError({
-            code: "FORBIDDEN",
-            message: error.message,
-          });
-        }
-        throw error;
-      }
+      await sendWorkflowExecution({
+        workflowId: input.id,
+      });
 
       return workflow;
     }),
@@ -84,8 +70,8 @@ export const workflowsRouter = createTRPCRouter({
         id: z.string(), 
         nodes: z.array(
           z.object({
-            id: z.string(),
-            type: z.string().nullish(),
+            id: z.string().min(1),
+            type: z.enum(NodeType),
             position: z.object({ x: z.number(), y: z.number() }),
             data: z.record(z.string(), z.any()).optional(),
           }),
@@ -106,6 +92,44 @@ export const workflowsRouter = createTRPCRouter({
       const workflow = await prisma.workflow.findUniqueOrThrow({
         where: { id, userId: ctx.auth.user.id },
       });
+
+      const nodeIds = new Set(nodes.map((node) => node.id));
+      if (nodeIds.size !== nodes.length) {
+        throw new TRPCError({ code: "BAD_REQUEST", message: "Workflow contains duplicate node IDs." });
+      }
+      const edgeKeys = new Set<string>();
+      const adjacency = new Map(nodes.map((node) => [node.id, [] as string[]]));
+      for (const edge of edges) {
+        if (!nodeIds.has(edge.source) || !nodeIds.has(edge.target)) {
+          throw new TRPCError({ code: "BAD_REQUEST", message: "Workflow connection references a missing node." });
+        }
+        if (edge.source === edge.target) {
+          throw new TRPCError({ code: "BAD_REQUEST", message: "Workflow cannot contain self-connections." });
+        }
+        const key = `${edge.source}:${edge.target}:${edge.sourceHandle || "main"}:${edge.targetHandle || "main"}`;
+        if (edgeKeys.has(key)) {
+          throw new TRPCError({ code: "BAD_REQUEST", message: "Workflow contains duplicate connections." });
+        }
+        edgeKeys.add(key);
+        adjacency.get(edge.source)!.push(edge.target);
+      }
+
+      const visiting = new Set<string>();
+      const visited = new Set<string>();
+      const visit = (id: string): boolean => {
+        if (visiting.has(id)) return false;
+        if (visited.has(id)) return true;
+        visiting.add(id);
+        for (const next of adjacency.get(id) || []) {
+          if (!visit(next)) return false;
+        }
+        visiting.delete(id);
+        visited.add(id);
+        return true;
+      };
+      if ([...nodeIds].some((nodeId) => !visit(nodeId))) {
+        throw new TRPCError({ code: "BAD_REQUEST", message: "Workflow contains a cycle." });
+      }
 
       return await prisma.$transaction(async (tx) => {
         await tx.node.deleteMany({
