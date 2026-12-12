@@ -40,21 +40,27 @@ const menuItems = [
 export const AppSidebar = () => {
   const router = useRouter();
   const pathname = usePathname();
-  const { state, isMobile } = useSidebar(); // "expanded" | "collapsed"
+  const { state, isMobile } = useSidebar();
   const { hasActiveSubscription, isLoading } = useHasActiveSubscription();
 
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader className="p-2">
-        <SidebarMenuItem>
-          <Link href="/" prefetch className="flex w-full min-w-0 items-center justify-center">
+      <SidebarHeader className="h-16 shrink-0 p-2">
+        <SidebarMenuItem className="h-full w-full">
+          <Link
+            href="/"
+            prefetch
+            aria-label="DeltaFlow home"
+            className="flex h-full w-full min-w-0 items-center justify-center overflow-hidden"
+          >
             {state === "collapsed" && !isMobile ? (
               <Image
                 src="/logos/colapsLogo.svg"
                 alt="DeltaFlow"
                 width={96}
                 height={96}
-                className="size-8 shrink-0 rounded-lg object-contain"
+                priority
+                className="size-8 shrink-0 object-contain"
               />
             ) : (
               <Image
@@ -62,7 +68,8 @@ export const AppSidebar = () => {
                 alt="DeltaFlow"
                 width={1922}
                 height={449}
-                className="w-[85%] h-auto rounded-md"
+                priority
+                className="block h-8 w-auto max-w-full shrink-0 object-contain"
               />
             )}
           </Link>
