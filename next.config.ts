@@ -1,4 +1,4 @@
-import {withSentryConfig} from "@sentry/nextjs";
+import { withSentryConfig } from "@sentry/nextjs";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
@@ -13,7 +13,7 @@ const nextConfig: NextConfig = {
         source: "/",
         destination: "/workflows",
         permanent: false,
-      }
+      },
     ];
   },
 };
@@ -46,7 +46,7 @@ export default withSentryConfig(nextConfig, {
 
   // Enables automatic instrumentation of Vercel Cron Monitors. (Does not yet work with App Router route handlers.)
   // See the following for more information:
-  // https://docs.sentry.io/product/crons/
+  // https://docs.sentry.io/product/cron-jobs
   // https://vercel.com/docs/cron-jobs
-  automaticVercelMonitors: true
+  automaticVercelMonitors: true,
 });
