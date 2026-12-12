@@ -28,7 +28,7 @@ function isPublicAddress(address: string): boolean {
     if (a === 100 && b >= 64 && b <= 127) return false;
     if (a === 169 && b === 254) return false;
     if (a === 172 && b >= 16 && b <= 31) return false;
-    if (a === 192 && (b === 168 || (b === 0 && c === 0) || (b === 0 && c === 2) || (b === 88 && c === 99))) return false;
+    if (a === 192 && (b === 168 || (b === 0) || (b === 88 && c === 99))) return false;
     if (a === 198 && (b === 18 || b === 19 || (b === 51 && c === 100))) return false;
     if (a === 203 && b === 0 && c === 113) return false;
     return true;
@@ -40,7 +40,13 @@ function isPublicAddress(address: string): boolean {
     if (value.startsWith("::ffff:") || value === "::1" || value === "::") return false;
     const first = parseInt(value.split(":")[0] || "0", 16);
     if ((first & 0xe000) !== 0x2000) return false; // 2000::/3
-    if (value.startsWith("2001:db8:") || value.startsWith("2002:") || value.startsWith("3fff:")) return false;
+    const second = parseInt(value.split(":")[1] || "0", 16);
+    if (
+      (first === 0x2001 && second <= 0x01ff) ||
+      value.startsWith("2001:db8:") ||
+      value.startsWith("2002:") ||
+      value.startsWith("3fff:")
+    ) return false;
     return true;
   }
   return false;
