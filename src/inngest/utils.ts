@@ -20,10 +20,13 @@ export const topologicalSort = (
   }
 
   try {
-    // Include every node without inventing self-edges (which are cycles).
-    return toposort(edges.concat(nodes.filter((node) =>
-      !edges.some(([from, to]) => from === node.id || to === node.id)
-    ).map((node) => [node.id, node.id] as [string, string])))
+    const sortedIds = toposort(edges);
+    const included = new Set(sortedIds);
+    // toposort only returns vertices present in edges; append isolated nodes.
+    for (const node of nodes) {
+      if (!included.has(node.id)) sortedIds.push(node.id);
+    }
+    return sortedIds
       .filter((id) => nodeIds.has(id))
       .map((id) => nodes.find((node) => node.id === id)!);
   } catch (error) {

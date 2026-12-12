@@ -7,7 +7,7 @@ import { TRPCError } from "@trpc/server";
 import { PAGINATION } from "@/config/constants";
 import { NodeType } from "@/generated/prisma";
 import { inngest } from "@/inngest/client";
-import { sendWorkflowExecution, ExecutionLimitError } from "@/inngest/utils";
+import { sendWorkflowExecution } from "@/inngest/utils";
 import { assertWorkflowEntitlement } from "@/lib/entitlements";
 import { randomBytes } from "crypto";
 import { encrypt, decrypt } from "@/lib/encryption";
