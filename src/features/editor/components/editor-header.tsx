@@ -16,6 +16,11 @@ import Link from "next/link";
 import { useSuspenseWorkflow, useUpdateWorkflow, useUpdateWorkflowName } from "@/features/workflows/hooks/use-workflows";
 import { useAtomValue } from "jotai";
 import { editorAtom } from "../store/atoms";
+import { NodeType } from "@/generated/prisma";
+import { toast } from "sonner";
+
+const isWorkflowNodeType = (type: string | undefined): type is NodeType =>
+  type !== undefined && Object.values(NodeType).includes(type as NodeType);
 
 export const EditorSaveButton = ({ workflowId }: { workflowId: string }) => {
   const editor = useAtomValue(editorAtom);
@@ -26,7 +31,19 @@ export const EditorSaveButton = ({ workflowId }: { workflowId: string }) => {
       return;
     }
 
-    const nodes = editor.getNodes();
+    const editorNodes = editor.getNodes();
+    const invalidNode = editorNodes.find((node) => !isWorkflowNodeType(node.type));
+    if (invalidNode) {
+      toast.error("Cannot save workflow: one or more nodes have an unsupported type.");
+      return;
+    }
+
+    const nodes = editorNodes.map((node) => ({
+      id: node.id,
+      type: node.type as NodeType,
+      position: node.position,
+      data: node.data,
+    }));
     const edges = editor.getEdges();
 
     saveWorkflow.mutate({
@@ -34,7 +51,7 @@ export const EditorSaveButton = ({ workflowId }: { workflowId: string }) => {
       nodes,
       edges,
     });
-  }
+  };
 
   return (
     <div className="ml-auto">
