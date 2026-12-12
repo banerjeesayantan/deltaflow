@@ -1,7 +1,12 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { cookies } from "next/headers";
 import { AppSidebar } from "@/components/app-sidebar";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
 
 const SidebarFallback = () => (
   <div className="fixed inset-0 z-50 flex items-center justify-center bg-background">
