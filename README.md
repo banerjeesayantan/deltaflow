@@ -12,6 +12,46 @@ Connect triggers, AI models, APIs, and team notifications in a visual workflow b
 
 ---
 
+<div align="center">
+
+<img src="https://raw.githubusercontent.com/banerjeesayantan/deltaflow/main/public/logos/logo.svg" alt="DeltaFlow" width="180" />
+
+</div>
+
+<div align="center">
+
+**Connect your tools. Build workflows. Automate the work.**
+
+<a href="https://github.com/banerjeesayantan/deltaflow"><img src="https://raw.githubusercontent.com/banerjeesayantan/deltaflow/main/public/logos/googleform.svg" alt="Google Forms" height="34" /></a>&nbsp;&nbsp;
+<a href="https://stripe.com"><img src="https://raw.githubusercontent.com/banerjeesayantan/deltaflow/main/public/logos/stripe.svg" alt="Stripe" height="34" /></a>&nbsp;&nbsp;
+<a href="https://openai.com"><img src="https://raw.githubusercontent.com/banerjeesayantan/deltaflow/main/public/logos/openai.svg" alt="OpenAI" height="34" /></a>&nbsp;&nbsp;
+<a href="https://anthropic.com"><img src="https://raw.githubusercontent.com/banerjeesayantan/deltaflow/main/public/logos/anthropic.svg" alt="Anthropic" height="34" /></a>&nbsp;&nbsp;
+<a href="https://gemini.google.com"><img src="https://raw.githubusercontent.com/banerjeesayantan/deltaflow/main/public/logos/gemini.svg" alt="Google Gemini" height="34" /></a>&nbsp;&nbsp;
+<a href="https://slack.com"><img src="https://raw.githubusercontent.com/banerjeesayantan/deltaflow/main/public/logos/slack.svg" alt="Slack" height="34" /></a>&nbsp;&nbsp;
+<a href="https://discord.com"><img src="https://raw.githubusercontent.com/banerjeesayantan/deltaflow/main/public/logos/discord.svg" alt="Discord" height="34" /></a>
+
+<sub>Supported workflow integrations</sub>
+
+</div>
+
+## Product preview
+
+<div align="center">
+
+<img src="https://github.com/user-attachments/assets/e7e7c519-5596-41a7-888a-401c58bcdfd7" alt="DeltaFlow workflow builder interface" width="100%" />
+
+<sub>Build and connect workflow steps on the visual canvas.</sub>
+
+<br /><br />
+
+<img src="https://github.com/user-attachments/assets/38380952-4547-4cbe-bf8e-cc527903dd6e" alt="DeltaFlow workflow execution and dashboard interface" width="100%" />
+
+<sub>Manage workflows and review their execution results.</sub>
+
+</div>
+
+---
+
 ## What is DeltaFlow?
 
 DeltaFlow is a visual workflow automation application. Instead of writing a separate integration for every task, you create a workflow by connecting nodes on a canvas.
