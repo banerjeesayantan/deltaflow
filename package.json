@@ -93,7 +93,7 @@
     "toposort": "^2.0.2",
     "vaul": "^1.1.2",
     "zod": "^4.1.11",
-    "undici": "^7.29.0"
+    "undici": "^7.30.4"
   },
   "devDependencies": {
     "@biomejs/biome": "2.2.0",
