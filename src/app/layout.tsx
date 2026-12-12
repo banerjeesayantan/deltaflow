@@ -7,19 +7,30 @@ import { NuqsAdapter } from "nuqs/adapters/next/app";
 
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
+const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+const siteUrl = "https://deltaflow-lime.vercel.app";
 
 export const metadata: Metadata = {
-  title: "DeltaFlow",
-  description: "Automate your workflows with DeltaFlow",
+  metadataBase: new URL(siteUrl),
+  applicationName: "DeltaFlow",
+  title: { default: "DeltaFlow", template: "%s | DeltaFlow" },
+  description: "Build, run, and manage automated workflows with DeltaFlow.",
+  category: "technology",
+  openGraph: {
+    type: "website",
+    siteName: "DeltaFlow",
+    title: "DeltaFlow",
+    description: "Build, run, and manage automated workflows with DeltaFlow.",
+    url: siteUrl,
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary",
+    title: "DeltaFlow",
+    description: "Build, run, and manage automated workflows with DeltaFlow.",
+  },
+  robots: { index: false, follow: true },
   icons: {
     icon: [
       { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
@@ -30,16 +41,10 @@ export const metadata: Metadata = {
   manifest: "/site.webmanifest",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
+      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
         <TRPCReactProvider>
           <NuqsAdapter>
             <Provider>
