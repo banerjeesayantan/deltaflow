@@ -7,6 +7,7 @@ import {
   KeyIcon,
   LogOutIcon,
   StarIcon,
+  XIcon,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -40,12 +41,12 @@ const menuItems = [
 export const AppSidebar = () => {
   const router = useRouter();
   const pathname = usePathname();
-  const { state, isMobile } = useSidebar();
+  const { state, isMobile, setOpenMobile } = useSidebar();
   const { hasActiveSubscription, isLoading } = useHasActiveSubscription();
 
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader className="h-16 shrink-0 p-2">
+      <SidebarHeader className="relative h-16 shrink-0 p-2">
         <SidebarMenuItem className="h-full w-full">
           <Link
             href="/"
@@ -74,6 +75,16 @@ export const AppSidebar = () => {
             )}
           </Link>
         </SidebarMenuItem>
+        {isMobile && (
+          <button
+            type="button"
+            aria-label="Close navigation menu"
+            onClick={() => setOpenMobile(false)}
+            className="absolute right-2 top-1/2 z-10 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-md text-sidebar-foreground hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring md:hidden"
+          >
+            <XIcon className="size-4" />
+          </button>
+        )}
       </SidebarHeader>
       <SidebarContent>
         {menuItems.map((group) => (
