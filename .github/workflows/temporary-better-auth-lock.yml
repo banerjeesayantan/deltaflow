@@ -1,0 +1,32 @@
+name: Temporary Better Auth security lockfile update
+
+on:
+  push:
+    branches:
+      - security/better-auth-1-7-30
+
+permissions:
+  contents: write
+
+jobs:
+  update-lockfile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: security/better-auth-1-7-30
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Update patched Better Auth and lockfile
+        run: |
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund --save-exact better-auth@1.7.30
+          node -e "const p=require('./package.json'); const l=require('./package-lock.json'); if(p.dependencies['better-auth']!=='1.7.30'||l.packages['node_modules/better-auth'].version!=='1.7.30') process.exit(1)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm .github/workflows/temporary-better-auth-lock.yml
+          git add package.json package-lock.json .github/workflows/temporary-better-auth-lock.yml
+          git commit -m "fix(security): upgrade Better Auth to patched 1.7.30"
+          git push origin HEAD:security/better-auth-1-7-30
