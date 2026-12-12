@@ -46,13 +46,13 @@ export const AppSidebar = () => {
 
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader className="relative h-16 shrink-0 p-2">
-        <SidebarMenuItem className="h-full w-full">
+      <SidebarHeader className={`h-16 shrink-0 p-2 ${isMobile ? "flex-row items-center" : ""}`}>
+        <SidebarMenuItem className={`h-full w-full ${isMobile ? "min-w-0 flex-1" : ""}`}>
           <Link
             href="/"
             prefetch
             aria-label="DeltaFlow home"
-            className="flex h-full w-full min-w-0 items-center justify-center overflow-hidden"
+            className={`flex h-full w-full min-w-0 items-center overflow-hidden ${isMobile ? "justify-start" : "justify-center"}`}
           >
             {state === "collapsed" && !isMobile ? (
               <Image
@@ -80,7 +80,7 @@ export const AppSidebar = () => {
             type="button"
             aria-label="Close navigation menu"
             onClick={() => setOpenMobile(false)}
-            className="absolute right-2 top-1/2 z-10 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-md text-sidebar-foreground hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring md:hidden"
+            className="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-sidebar-foreground hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
           >
             <XIcon className="size-4" />
           </button>
