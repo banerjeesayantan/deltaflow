@@ -1,4 +1,4 @@
-import { sendWorkflowExecution, ExecutionLimitError } from "@/inngest/utils";
+import { sendWorkflowExecution } from "@/inngest/utils";
 import { type NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
 
@@ -60,12 +60,6 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ success: true }, { status: 200 });
   } catch (error) {
-    if (error instanceof ExecutionLimitError) {
-      // Not the caller's fault — don't ask Stripe to retry this one.
-      console.warn("Stripe-triggered execution skipped:", error.message);
-      return NextResponse.json({ success: false, error: error.message }, { status: 200 });
-    }
-
     console.error("Stripe webhook error:", error);
     return NextResponse.json(
       { success: false, error: "Failed to process Stripe event" },
