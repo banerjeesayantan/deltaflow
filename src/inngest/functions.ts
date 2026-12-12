@@ -3,6 +3,7 @@ import { inngest } from "./client";
 import prisma from "@/lib/db";
 import { topologicalSort } from "./utils";
 import { ExecutionStatus, NodeType } from "@/generated/prisma";
+import { getUserPlan, tryConsumeExecution } from "@/lib/entitlements";
 import { getExecutor } from "@/features/executions/lib/executor-registry";
 
 // Execution quota is enforced centrally inside sendWorkflowExecution()
@@ -49,11 +50,21 @@ export const executeWorkflow = inngest.createFunction(
     });
 
     await step.run("create-execution", async () => {
-      return prisma.execution.create({
-        data: {
-          workflowId,
-          inngestEventId,
-        },
+      const plan = await getUserPlan(userId);
+      return prisma.$transaction(async (tx) => {
+        const existing = await tx.execution.findUnique({
+          where: { inngestEventId },
+        });
+        if (existing) return existing;
+
+        const allowed = await tryConsumeExecution(userId, plan, tx);
+        if (!allowed) {
+          throw new NonRetriableError(`Monthly execution limit reached on the ${plan} plan.`);
+        }
+
+        return tx.execution.create({
+          data: { workflowId, inngestEventId },
+        });
       });
     });
 

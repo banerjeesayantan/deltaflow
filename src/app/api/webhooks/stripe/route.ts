@@ -52,6 +52,7 @@ export async function POST(request: NextRequest) {
 
     await sendWorkflowExecution({
       workflowId,
+      eventId: event.id,
       initialData: {
         stripe: stripeData,
       },

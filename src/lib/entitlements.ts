@@ -1,5 +1,6 @@
 import { polarClient } from "@/lib/polar";
 import prisma from "@/lib/db";
+import { Prisma } from "@/generated/prisma";
 
 export type Plan = "free" | "pro" | "business";
 
@@ -52,18 +53,19 @@ function currentPeriod(): string {
 
 export async function tryConsumeExecution(
   userId: string,
-  plan: Plan
+  plan: Plan,
+  client: Prisma.TransactionClient | typeof prisma = prisma,
 ): Promise<boolean> {
   const limit = EXECUTION_LIMITS[plan];
   const period = currentPeriod();
 
-  await prisma.usageCounter.upsert({
+  await client.usageCounter.upsert({
     where: { userId_period: { userId, period } },
     create: { userId, period, count: 0 },
     update: {},
   });
 
-  const result = await prisma.$executeRaw`
+  const result = await client.$executeRaw`
     UPDATE "usage_counter"
     SET count = count + 1
     WHERE "userId" = ${userId}
