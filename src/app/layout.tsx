@@ -24,9 +24,11 @@ export const metadata: Metadata = {
     description: "Build, run, and manage automated workflows with DeltaFlow.",
     url: siteUrl,
     locale: "en_US",
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "DeltaFlow workflow automation platform" }],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
+    images: ["/opengraph-image"],
     title: "DeltaFlow",
     description: "Build, run, and manage automated workflows with DeltaFlow.",
   },
